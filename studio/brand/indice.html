@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Portale dei Futuri Medici — accesso</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:#14102A;color:#EDE9FF;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+.card{width:min(92vw,380px);padding:34px 30px;border-radius:18px;background:#221B45;
+  border:1px solid #362C60;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+h1{font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+p{font-size:13.5px;color:#A99FD0;margin:0 0 18px;line-height:1.5}
+button{width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;
+  background:#7C93FF;color:#14102A;font-size:14.5px;font-weight:700;cursor:pointer}
+.acc{margin:0 0 4px}
+.acc a{display:block;text-align:center;padding:11px;border-radius:10px;font-size:14.5px;
+  font-weight:700;text-decoration:none;margin-top:10px}
+.acc .primo{background:#7C93FF;color:#14102A}
+.acc .secondo{border:1px solid #362C60;color:#EDE9FF}
+/* !important NON e' pigrizia: `.acc a{display:block}` (sopra) e' piu' SPECIFICO di
+   `.nascosto`, quindi senza questa forzatura i bottoni «nascosti» si vedevano lo
+   stesso — misurato nel browser il 2026-09-19: chi era gia' entrato leggeva «Entra
+   col tuo account», e «Vai al tuo profilo» compariva a tutti. I test a DOM non
+   potevano accorgersene: guardano le classi, non il CSS calcolato. */
+.nascosto{display:none !important}
+.casa{color:inherit;text-decoration:none}
+.legali{margin:18px 0 0;font-size:12.5px;text-align:center}
+.legali a{color:inherit;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="card">
+<h1><a class="casa" href="/">Portale dei Futuri Medici</a> — Studypack completo</h1>
+<p id="stato" role="status" aria-live="polite">Controllo il tuo accesso…</p>
+<div class="acc nascosto" id="acc">
+<a class="primo" id="entra" href="/appunti/account/entra.html">Entra col tuo account</a>
+<a class="secondo nascosto" id="profilo" href="/appunti/account/profilo.html">Vai al tuo profilo</a>
+<a class="secondo" id="abbonati" href="/pacchetto/">Vedi cosa c&#39;&egrave; dentro e i prezzi</a>
+<a class="secondo nascosto" id="aiuto" href="https://wa.me/393341006740?text=Ciao%2C%20ho%20gi%C3%A0%20lo%20Studypack%20completo%20ma%20non%20riesco%20ad%20aprirlo." rel="noopener" target="_blank">Ho gi&agrave; l&#39;accesso: scrivici</a>
+</div>
+<div class="acc nascosto" id="fuori">
+<a class="primo" href="/appunti/">Vai agli appunti gratuiti</a>
+<a class="secondo" href="/">Torna alla home</a>
+</div>
+<button class="nascosto" id="riprova" type="button">Riprova</button>
+<p class="legali"><a href="/appunti/privacy.html">Privacy e dati</a> &middot; <a href="/appunti/condizioni.html">Condizioni di vendita</a> &middot; <a href="/appunti/recesso.html">Recedere dal contratto qui</a></p>
+</div>
+<script>
+(function () {
+  var SALT = 'fQqg1NnEnKSn7EXTnsfwqA==', IV = 'Ix0eAyxt6+0gpxS8', DATA = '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';
+  var API = 'https://account.portaledeifuturimedici.com';
+  var VOCE_TOKEN = 'appunti-tok', VOCE_CHIAVE = 'studio-key';
+  function b2a(b64) {
+    var s = atob(b64), a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  function apri(html) {
+    /* NON document.write: misurato sul live 2026-07-21, il documento NON veniva
+       sostituito — la pagina decifrata finiva APPESA dentro il cancello (la
+       .card restava nel DOM, le <meta> del contenuto cadevano nel body, il
+       titolo restava «— accesso») e soprattutto sopravviveva lo <style> del
+       cancello con `body{display:flex;align-items:center}`: il <main> si
+       stringeva a 357px su 1265 e la griglia .doc calcolava `250px 0px` ->
+       contenuto illeggibile, su desktop E su mobile.
+       Qui si sostituisce l'INTERO <html>, così testa e stili del cancello se
+       ne vanno con lui. */
+    var nuovo = new DOMParser().parseFromString(html, 'text/html');
+    document.replaceChild(document.importNode(nuovo.documentElement, true),
+                          document.documentElement);
+    /* gli script adottati da un altro documento NON si eseguono: vanno
+       ricreati, o il sito resta senza tema/indice/ricerca (site.js). */
+    var vecchi = document.querySelectorAll('script');
+    for (var i = 0; i < vecchi.length; i++) {
+      var s = vecchi[i], n = document.createElement('script');
+      for (var j = 0; j < s.attributes.length; j++) {
+        n.setAttribute(s.attributes[j].name, s.attributes[j].value);
+      }
+      /* Uno script con src INSERITO da codice e' `async` per difetto: eseguono
+         in ordine di ARRIVO, non di documento — e `defer` scritto nel tag non
+         conta piu'. Da quando i motori hanno bisogno che studio_fetch.js sia
+         gia' partito, l'ordine e' sostanza. `async=false` e' il modo standard
+         per riavere l'ordine del documento.
+         NB: qui dentro NON si scrivono le parole-spia di verifica() (sono le
+         parole che esistono solo nel chiaro): finirebbero nella pagina-cancello
+         e la farebbero passare per non cifrata. */
+      n.async = false;
+      n.text = s.text;
+      s.parentNode.replaceChild(n, s);
+    }
+    /* L'ANCORA ATTRAVERSO IL CANCELLO (2026-09-29). Il browser salta al frammento
+       dell'indirizzo quando carica il CANCELLO, dove quell'id non c'e'; dopo la
+       sostituzione nessuno ci torna. Un link a un blocco di una lezione
+       (/studio/appunti/<lezione>.html#trappole-errori-a) apriva la pagina in cima,
+       col blocco chiuso. Qui: il salto e' immediato (lo scorrimento morbido del
+       sito, su migliaia di pixel, non arriva mai prima che la pagina cambi forma)
+       e la finestra `tieni()` lo rifa' finche' la pagina prende forma (foglio di
+       stile, immagini, misura), se non ti muovi; al cambio d'ancora vale lo
+       scorrimento del sito, con la stessa finestra. Il codice e' ANCORA_JS. */
+    tieni();
+    vaiAllAncora(true);
+    window.addEventListener('hashchange', function () { tieni(); vaiAllAncora(false); });
+  }
+  var mosso = false, tieniFino = 0, agganciata = false;
+  function ferma() { mosso = true; }
+  window.addEventListener('wheel', ferma, {passive: true});
+  window.addEventListener('touchstart', ferma, {passive: true});
+  window.addEventListener('keydown', ferma);
+  window.addEventListener('mousedown', ferma);
+  function vaiAllAncora(subito) {
+    var h = String(location.hash || '').slice(1);
+    if (!h) return;
+    try { h = decodeURIComponent(h); } catch (e) {}
+    var t = document.getElementById(h);
+    if (!t) return;
+    for (var n = t; n; n = n.parentElement) {
+      if (n.tagName === 'DETAILS') n.open = true;
+    }
+    if (t.scrollIntoView) {
+      try { t.scrollIntoView(subito ? {block: 'start', behavior: 'instant'} : {block: 'start'}); }
+      catch (e) { t.scrollIntoView(true); }
+    }
+    if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) &&
+        !t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    try { t.focus({preventScroll: true}); } catch (e) {}
+  }
+  function correggi() {
+    if (!mosso && Date.now() < tieniFino) vaiAllAncora(true);
+  }
+  function tieni() {
+    mosso = false;
+    tieniFino = Date.now() + 10000;
+    if (agganciata) return;
+    agganciata = true;
+    var i, fogli = document.querySelectorAll('link[rel="stylesheet"]');
+    for (i = 0; i < fogli.length; i++) fogli[i].addEventListener('load', correggi);
+    var imm = document.images || [];
+    for (i = 0; i < imm.length; i++) {
+      if (imm[i].complete) continue;
+      imm[i].addEventListener('load', correggi);
+      imm[i].addEventListener('error', correggi);
+    }
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(correggi).observe(document.documentElement);
+    }
+  }
+  /* IL CLIC SULL'ANCORA GIA' NELL'INDIRIZZO (08/10). Un link verso il frammento che
+     l'indirizzo ha gia' non lo cambia: niente hashchange, e il blocco richiuso nel
+     frattempo restava chiuso (la riga delle mappe in testa alla lezione, la fascia
+     delle tappe, «Avanti»). Il clic normale su quel link riapre e riporta in vista,
+     con la stessa finestra di tieni(); gli altri li governa hashchange. */
+  window.addEventListener('click', function (ev) {
+    if (!ev || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey ||
+        ev.shiftKey || ev.altKey) return;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if (!a || !location.hash || a.getAttribute('href') !== location.hash) return;
+    tieni();
+    vaiAllAncora(false);
+  });
+  var ChiaveDispositivo = (function () {
+    var DB_CHIAVI = 'portale-studio-chiavi', ARCHIVIO = 'chiavi', COPIA = 'portale-studio-';
+    var GIORNI = 30, GIORNO_MS = 86400000, TOLLERANZA_MS = 3600000;
+    var ATTESA_MS = 4000, GLOBALE = 'studioChiaveDispositivo', VOCE_TOK = 'appunti-tok';
+    /* la sessione e' ancora quella? Si rilegge SUBITO PRIMA di ogni scrittura: un'uscita da
+       un'altra scheda, mentre un «si'» era in volo, cancella il database, e una scrittura
+       dopo lo ricreerebbe (revisione di sicurezza del 09/10, rilievo 2) */
+    function ancora(tok) {
+      try { return !!tok && localStorage.getItem(VOCE_TOK) === tok; } catch (e) { return false; }
+    }
+    function pronto() {
+      try {
+        return typeof indexedDB !== 'undefined' && typeof Promise === 'function' &&
+               typeof crypto !== 'undefined' && !!crypto.subtle &&
+               typeof TextEncoder === 'function';
+      } catch (e) { return false; }
+    }
+    /* `crea` = false: se il database non c'e', NON si crea (si annulla l'aggiornamento):
+       chi legge e basta non lascia un database vuoto sul dispositivo. */
+    function apriDb(crea) {
+      return new Promise(function (ok, ko) {
+        var finito = false, req = null;
+        var t = setTimeout(function () { fine(ko, new Error('attesa')); }, ATTESA_MS);
+        function fine(f, x) {
+          if (finito) return false;
+          finito = true; clearTimeout(t); f(x);
+          return true;
+        }
+        try { req = indexedDB.open(DB_CHIAVI, 1); } catch (e) { fine(ko, e); return; }
+        req.onupgradeneeded = function () {
+          if (!crea) { try { req.transaction.abort(); } catch (e) {} return; }
+          var db = req.result;
+          if (!db.objectStoreNames.contains(ARCHIVIO)) {
+            db.createObjectStore(ARCHIVIO, {keyPath: 'sale'});
+          }
+        };
+        req.onsuccess = function () {
+          var db = req.result;
+          db.onversionchange = function () { try { db.close(); } catch (e) {} };
+          if (!fine(ok, db)) { try { db.close(); } catch (e) {} }
+        };
+        req.onerror = function (ev) {
+          try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e) {}
+          fine(ko, req.error || new Error('db'));
+        };
+      });
+    }
+    function fai(crea, modo, lavoro) {
+      return apriDb(crea).then(function (db) {
+        return new Promise(function (ok, ko) {
+          var esito = {valore: null}, tx = null;
+          function chiudi() { try { db.close(); } catch (e) {} }
+          try { tx = db.transaction(ARCHIVIO, modo); } catch (e) { chiudi(); ko(e); return; }
+          tx.oncomplete = function () { chiudi(); ok(esito.valore); };
+          tx.onerror = function () { chiudi(); ko(tx.error || new Error('tx')); };
+          tx.onabort = function () { chiudi(); ko(tx.error || new Error('tx')); };
+          try { lavoro(tx.objectStore(ARCHIVIO), esito); }
+          catch (e) { try { tx.abort(); } catch (x) {} }
+        });
+      });
+    }
+    function tutte() {
+      return fai(false, 'readonly', function (st, esito) {
+        esito.valore = [];
+        var c = st.openCursor();
+        c.onsuccess = function () {
+          var cur = c.result;
+          if (cur) { esito.valore.push(cur.value); cur['continue'](); }
+        };
+      }).then(function (v) { return v || []; }, function () { return []; });
+    }
+    function metti(voce) {
+      return fai(true, 'readwrite', function (st) { st.put(voce); });
+    }
+    function togli(sali) {
+      if (!sali || !sali.length) return Promise.resolve();
+      return fai(false, 'readwrite', function (st) {
+        for (var i = 0; i < sali.length; i++) st['delete'](sali[i]);
+      }).then(function () {}, function () {});
+    }
+    /* TUTTO il database: l'uscita dall'account, il diritto tolto, «Cancella le copie». */
+    function dimentica() {
+      return new Promise(function (ok) {
+        var req = null;
+        try {
+          if (typeof indexedDB !== 'undefined') req = indexedDB.deleteDatabase(DB_CHIAVI);
+        } catch (e) { req = null; }
+        if (!req) { ok(); return; }
+        var t = setTimeout(ok, ATTESA_MS);
+        req.onsuccess = req.onerror = req.onblocked = function () { clearTimeout(t); ok(); };
+      });
+    }
+    /* l'impronta della SESSIONE: il token resta dov'e', qui se ne tiene solo l'impronta */
+    function impronta(tok) {
+      return crypto.subtle.digest('SHA-256',
+                                  new TextEncoder().encode('portale-studio-sessione:' + tok))
+        .then(function (b) {
+          var a = new Uint8Array(b), s = '';
+          for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+          return s;
+        });
+    }
+    /* le pubblicazioni salvate (una cache per sale): {sale: true}, null = non si sa */
+    function copie() {
+      try {
+        if (typeof caches === 'undefined' || !caches || !caches.keys) return Promise.resolve(null);
+        return caches.keys().then(function (nomi) {
+          var s = {};
+          for (var i = 0; i < nomi.length; i++) {
+            var n = String(nomi[i]);
+            if (n.indexOf(COPIA) === 0) s[n.slice(COPIA.length)] = true;
+          }
+          return s;
+        }, function () { return null; });
+      } catch (e) { return Promise.resolve(null); }
+    }
+    function vuoto(o) {
+      for (var k in o) { if (Object.prototype.hasOwnProperty.call(o, k)) return false; }
+      return true;
+    }
+    /* LA CHIAVE di `sale` per chi e' entrato con `tok`: {chiave, scade} oppure {motivo}:
+       nessuno (nessun account entrato), niente (nessuna copia salvata), assente, scaduta,
+       orologio, altra (c'e' solo la chiave di un'altra pubblicazione), guasto. Ogni voce che
+       non vale piu' si cancella qui. `usa`: si sta aprendo una pagina (si segna l'uso). */
+    function leggi(sale, tok, usa) {
+      if (!tok) return dimentica().then(function () { return {motivo: 'nessuno'}; });
+      if (!pronto()) return Promise.resolve({motivo: 'guasto'});
+      return copie().then(function (cs) {
+        if (cs && vuoto(cs)) return dimentica().then(function () { return {motivo: 'niente'}; });
+        return Promise.all([impronta(tok), tutte()]).then(function (r) {
+          var s = r[0], ora = Date.now(), via = [], mia = null, motivo = 'assente', altre = 0;
+          for (var i = 0; i < r[1].length; i++) {
+            var x = r[1][i], perche = '';
+            if (cs && !cs[x.sale]) perche = 'copia';
+            else if (x.sessione !== s) perche = 'sessione';
+            else if (!(ora < x.scade)) perche = 'scaduta';
+            else if (ora + TOLLERANZA_MS < (x.visto || x.rinnovata || 0)) perche = 'orologio';
+            if (perche) {
+              via.push(x.sale);
+              if (x.sale === sale && (perche === 'scaduta' || perche === 'orologio')) motivo = perche;
+            } else if (x.sale === sale) {
+              mia = x;
+            } else {
+              altre++;
+            }
+          }
+          return togli(via).then(function () {
+            if (!mia) return {motivo: motivo === 'assente' && altre ? 'altra' : motivo};
+            if (!usa || !ancora(tok)) return {chiave: mia.chiave, scade: mia.scade};
+            mia.visto = Math.max(ora, mia.visto || 0);
+            return metti(mia).then(null, function () {}).then(function () {
+              return {chiave: mia.chiave, scade: mia.scade};
+            });
+          });
+        });
+      }).then(null, function () { return {motivo: 'guasto'}; });
+    }
+    /* DOPO IL SI' DEL WORKER per `sale`, con la chiave `grezza` (i suoi byte, in memoria) che
+       ha appena aperto quella pubblicazione. La voce di `sale` si scrive o si rinnova SOLO se
+       la sua copia e' salvata; se ne vanno le voci che il si' smentisce: senza copia, di
+       un'altra sessione (la stessa regola di `leggi`), di un altro account, o di una madre che
+       il Worker non riconosce piu'. `info` = {uid, madre: l'impronta della madre di QUESTA
+       chiave, madri: le impronte che il Worker riconosce}. -> true se la voce c'e'. Non
+       rifiuta mai. */
+    function dopoSi(sale, grezza, tok, info) {
+      if (!tok || !pronto()) return Promise.resolve(false);
+      info = info || {};
+      return copie().then(function (cs) {
+        if (!cs) return false;
+        if (vuoto(cs)) return dimentica().then(function () { return false; });
+        return Promise.all([impronta(tok), tutte()]).then(function (r) {
+          var s = r[0], via = [], madri = info.madri || [];
+          for (var i = 0; i < r[1].length; i++) {
+            var x = r[1][i];
+            if (x.sale === sale) continue;
+            if (!cs[x.sale] || x.sessione !== s ||
+                (info.uid && x.uid && String(x.uid) !== String(info.uid)) ||
+                (madri.length && madri.indexOf(x.madre || '') < 0)) via.push(x.sale);
+          }
+          return togli(via).then(function () {
+            if (!cs[sale]) return togli([sale]).then(function () { return false; });
+            return crypto.subtle.importKey('raw', grezza, 'AES-GCM', false, ['decrypt'])
+              .then(function (k) {
+                var ora = Date.now();
+                if (!ancora(tok)) return Promise.reject(new Error('uscito'));
+                return metti({sale: sale, chiave: k, sessione: s, uid: info.uid || null,
+                              madre: info.madre || '', rinnovata: ora,
+                              scade: ora + GIORNI * GIORNO_MS, visto: ora});
+              }).then(function () { return true; });
+          });
+        });
+      }).then(null, function () { return false; });
+    }
+    /* le voci delle copie che non ci sono piu' (un «Aggiorna» completo toglie la vecchia) */
+    function pota() {
+      if (!pronto()) return Promise.resolve();
+      return copie().then(function (cs) {
+        if (!cs) return;
+        if (vuoto(cs)) return dimentica();
+        return tutte().then(function (t) {
+          var via = [];
+          for (var i = 0; i < t.length; i++) { if (!cs[t[i].sale]) via.push(t[i].sale); }
+          return togli(via);
+        });
+      }).then(null, function () {});
+    }
+    return {GIORNI: GIORNI, GLOBALE: GLOBALE, pronto: pronto, leggi: leggi, dopoSi: dopoSi,
+            togli: togli, dimentica: dimentica, pota: pota};
+  })();
+  /* `k` e' una CryptoKey: -> la pagina in chiaro (testo), oppure un rifiuto se la chiave non
+     la apre (AES-GCM: chiave sbagliata = decifratura RIFIUTATA). */
+  function decifraCon(k) {
+    return crypto.subtle.decrypt({name: 'AES-GCM', iv: b2a(IV)}, k, b2a(DATA))
+      .then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+  function decifra(rawKey) {
+    return crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt'])
+      .then(decifraCon).then(apri);
+  }
+  function el(id) { return document.getElementById(id); }
+  function mostra(id) { el(id).classList.remove('nascosto'); }
+  function nascondi(id) { el(id).classList.add('nascosto'); }
+  function dici(t) { el('stato').textContent = t; }
+  function dimentica() { try { sessionStorage.removeItem(VOCE_CHIAVE); } catch (e) {} }
+  /* La chiave si registra PRIMA di aprire la pagina: gli script della pagina
+     decifrata la cercano in sessione appena partono (studio_fetch.js), e
+     «dopo» sarebbe una gara. Se poi non apre, la si toglie subito. */
+  function apriCon(k64) {
+    try { sessionStorage.setItem(VOCE_CHIAVE, JSON.stringify({salt: SALT, k: k64})); } catch (e) {}
+    return decifra(b2a(k64)).catch(function (e) { dimentica(); throw e; });
+  }
+  /* fuori: nessuna chiave. conEntra=false quando si e' gia' entrati;
+     conProfilo quando la strada e' il profilo (conferma dell'email), e allora
+     «abbonati» sparisce: a chi ha gia' pagato non si mostra un pagamento. */
+  function fuori(testo, conEntra, conProfilo) {
+    dici(testo);
+    if (conEntra === false) nascondi('entra'); else mostra('entra');
+    if (conProfilo) { mostra('profilo'); nascondi('abbonati'); }
+    mostra('acc');
+  }
+  function riprova(testo) { dici(testo); mostra('riprova'); }
+
+  /* «torna» porta anche il frammento (08/10): da un link profondo, come quelli della
+     raccolta delle mappe verso il blocco dentro la lezione, dopo l'accesso si torna al
+     blocco e non in cima. La pagina dell'account lo accetta gia' (stessa origine). */
+  var entra = el('entra');
+  entra.href = entra.href + (entra.href.indexOf('?') < 0 ? '?' : '&') +
+               'torna=' + encodeURIComponent(location.pathname + location.search +
+                                             (location.hash || ''));
+  el('riprova').addEventListener('click', function () { location.reload(); });
+
+  var tok = '';
+  try { tok = localStorage.getItem(VOCE_TOKEN) || ''; } catch (e) {}
+  /* il sistema sa gia' che la rete non c'e': inutile aspettare il Worker per 12 secondi */
+  function senzaRete() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
+  var NON_SO = 'Non riesco a verificare il tuo accesso adesso. Riprova tra poco.';
+
+  /* LA CHIAVE SUL DISPOSITIVO (G2, 07/10). Senza rete, o quando il Worker non sa
+     rispondere, la copia salvata si apre con la chiave che sta su questo dispositivo, se
+     c'e' e vale (ChiaveDispositivo.leggi). `poi(esito)` = cosa dire se non si apre.
+     La chiave passa ai motori della pagina (studio_fetch.js la cerca dopo quella della
+     sessione) PRIMA che la pagina parta: si lascia nella finestra, che sopravvive alla
+     sostituzione del documento. Si toglie dal dispositivo solo se NON APRE la sua
+     pubblicazione: un guasto della pagina dopo non dice niente della chiave. */
+  function dalDispositivo(poi) {
+    ChiaveDispositivo.leggi(SALT, tok, true).then(function (es) {
+      if (!es.chiave) { poi(es); return; }
+      dici('Apro lo Studypack completo salvato su questo dispositivo…');
+      decifraCon(es.chiave).then(function (html) {
+        try { window[ChiaveDispositivo.GLOBALE] = {salt: SALT, chiave: es.chiave}; } catch (e) {}
+        apri(html);
+      }, function () {
+        ChiaveDispositivo.togli([SALT]).then(function () { poi({motivo: 'guasto'}); });
+      });
+    });
+  }
+  /* SENZA RETE (07/10, verifica OFF-2 e OFF-6; G2): la strada per uscire, visibile (gli
+     appunti gratuiti, la home), e la frase giusta per cio' che c'e' sul dispositivo. Una
+     chiave in sessione di un'altra pubblicazione, o solo chiavi di altre pubblicazioni sul
+     dispositivo, vogliono dire che questa copia salvata e' di una versione precedente: con la
+     rete l'hai gia' aperto, e consigliarglielo sarebbe falso. */
+  function senzaReteDi(es) {
+    var m = (es && es.motivo) || '';
+    var altra = m === 'altra' || !!(cache && cache.salt && cache.salt !== SALT);
+    mostra('fuori');
+    riprova(altra
+      ? 'Sei senza rete, e questa copia dello Studypack completo è di una versione ' +
+        'precedente: la chiave che hai adesso non la apre. Con la rete apri la pagina ' +
+        'dell’app e premi «Aggiorna».'
+      : m === 'scaduta'
+      ? 'Sei senza rete, e la chiave dello Studypack completo su questo dispositivo è ' +
+        'scaduta: vale ' + ChiaveDispositivo.GIORNI + ' giorni dall’ultima volta che l’hai ' +
+        'salvato o aperto con la rete. Aprilo una volta con la rete e torna a valere.'
+      : m === 'orologio'
+      ? 'Sei senza rete, e l’orologio del dispositivo è tornato indietro: per prudenza la ' +
+        'chiave dello Studypack completo si è cancellata. Aprilo una volta con la rete e ' +
+        'torna a valere.'
+      : 'Sei senza rete. Lo Studypack completo salvato si apre senza rete per 30 giorni dall’ultima volta che l’hai salvato o aperto con la rete: la chiave che lo apre resta su questo dispositivo, legata al tuo account, e si cancella quando esci dall’account. Riprova appena c’è campo.');
+  }
+
+  function chiediAllAccount() {
+    /* il nome deciso anche qui (revisione della fetta F4: restava il nome vecchio) */
+    if (!API) { riprova('Lo Studypack completo non si può aprire adesso: riprova fra poco.'); return; }
+    /* STATO 1, NON ENTRATO (fetta F4): «Entra» e la vetrina */
+    if (!tok) {
+      fuori('Questa pagina fa parte dello Studypack completo: entra col tuo account ' +
+            'e si apre da sola.');
+      return;
+    }
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    fetch(API + '/studio/chiave?sale=' + encodeURIComponent(SALT),
+          {headers: {'Authorization': 'Bearer ' + tok},
+           signal: ctrl ? ctrl.signal : undefined})
+      .then(function (r) {
+        clearTimeout(timer);
+        if (r.status === 401) return {sloggato: true};
+        return r.json().then(function (d) { d._stato = r.status; return d; });
+      })
+      .then(function (d) {
+        if (d.sloggato) {
+          /* il token e' MORTO: si toglie, o entra.html lo crederebbe vivo; e con lui la
+             chiave sul dispositivo, che e' legata a quella sessione (G2) */
+          try { localStorage.removeItem(VOCE_TOKEN); } catch (e) {}
+          ChiaveDispositivo.dimentica();
+          fuori('La sessione è scaduta: entra di nuovo e la pagina si apre da sola.');
+          return;
+        }
+        /* Un «si'» SENZA chiave e' un «non lo so», mai un «no»: e' cio' che
+           risponde un Worker di prima del 2026-09-19 (password al posto della
+           chiave), e mandare al pagamento proprio gli abbonati sarebbe il guasto
+           peggiore (finding X3/Z1 della review). La copia salvata, se c'e' la sua
+           chiave sul dispositivo, si apre lo stesso (G2). */
+        if (d._stato === 200 && d.consentito && !d.chiave) {
+          dalDispositivo(function () { riprova(NON_SO); });
+          return;
+        }
+        /* STATO 3, CON DIRITTO: si apre da sola */
+        if (d._stato === 200 && d.consentito && d.chiave) {
+          dici('Studypack completo attivo: apro la pagina…');
+          /* LA CHIAVE SUL DISPOSITIVO SI RINNOVA (G2): dopo il «si'», con la chiave che ha
+             APERTO la pagina, se la copia di questa pubblicazione e' salvata (dopoSi). Il
+             Worker dice anche l'account e l'impronta della madre: le voci che il «si'»
+             smentisce (un altro account, una madre ruotata) se ne vanno. */
+          var madri = [];
+          if (d.madre) madri.push(d.madre);
+          if (d.madre_precedente) madri.push(d.madre_precedente);
+          var info = {uid: d.uid || null, madre: d.madre || '', madri: madri};
+          /* chiave_precedente: c'e' solo nei minuti di una rotazione della
+             chiave madre, quando online puo' esserci ancora la build di prima */
+          return apriCon(d.chiave).then(function () {
+            ChiaveDispositivo.dopoSi(SALT, b2a(d.chiave), tok, info);
+          }, function (e) {
+            if (!d.chiave_precedente) throw e;
+            return apriCon(d.chiave_precedente).then(function () {
+              info.madre = d.madre_precedente || '';
+              ChiaveDispositivo.dopoSi(SALT, b2a(d.chiave_precedente), tok, info);
+            });
+          }).then(null, function () {
+            /* nessuna chiave del Worker apre questa pagina: e' di una pubblicazione
+               sostituita, o di una madre che non c'e' piu'. La chiave del dispositivo per
+               questa pubblicazione non ha piu' chi la garantisce. */
+            ChiaveDispositivo.togli([SALT]);
+            riprova('Questa pagina appartiene a una pubblicazione appena sostituita: ricaricala.');
+          });
+        }
+        /* Si decide SOLO davanti a un «no» ESPLICITO (200). Qualunque altra
+           risposta — un Worker vecchio che non conosce la rotta, un 503, un
+           500 — e' un «non lo so», e un «non lo so» non deve mai mandare a
+           pagare chi ha gia' pagato. Con la chiave sul dispositivo la copia salvata
+           si apre (G2): e' lo stesso caso di «senza rete». */
+        if (d._stato !== 200) {
+          dalDispositivo(function () { riprova(NON_SO); });
+          return;
+        }
+        /* STATO 2, ENTRATO SENZA DIRITTO, nei suoi casi: il pagamento che aspetta la
+           conferma dell'email, l'email da confermare, il diritto parziale, nessun
+           diritto. Mai un rinvio automatico, sempre la strada giusta (fetta F4). E in
+           tutti: il diritto non c'e', quindi la chiave sul dispositivo se ne va (G2). */
+        ChiaveDispositivo.dimentica();
+        if (d.in_attesa) {
+          fuori('Conferma l’email: il pagamento ti aspetta. Abbiamo ricevuto il tuo ' +
+                'pagamento e si attiva appena confermi il tuo indirizzo email: ' +
+                'controlla la posta, anche lo spam, o rimanda il link dal tuo profilo.',
+                false, true);
+          return;
+        }
+        /* email non confermata: se un accesso e' gia' legato a quell'indirizzo, e'
+           la conferma che manca — lo si dice e non lo si manda a pagare da solo.
+           La frase NON parla di «pagato o donato» ne' di un accesso che «si attiva
+           da solo» (audit 2026-09-24, finding PAG-4): oggi il webhook di Ko-fi e'
+           spento (i premi dei sostenitori li attiva lo staff) e Stripe non e'
+           acceso (`site_build.PAGAMENTI_PROVIDER` vuoto), quindi chi aveva appena
+           pagato o donato leggeva una promessa che nessuno manteneva. Detta cosi'
+           e' vera con qualunque provider acceso o spento. */
+        if (d.email_da_confermare) {
+          fuori('Il tuo account non ha ancora lo Studypack completo. Se ti abbiamo già dato ' +
+                "l’accesso con questa email, si attiva appena la confermi: dal " +
+                'tuo profilo rimandi il link.', false, true);
+          mostra('abbonati');
+          return;
+        }
+        /* «Scrivici» senza un posto dove scrivere e' una porta dipinta sul muro
+           (audit 2026-09-24, finding PAG-5): il ramo chiamava fuori(..., false)
+           e basta, e il bottone d'aiuto restava nascosto. Lo si mostra come nel
+           ramo senza diritti. */
+        if (d.parziale) {
+          fuori('Il tuo accesso non comprende tutto lo Studypack completo, e questa ' +
+                'pagina ne fa parte. Scrivici se pensi sia un errore.', false);
+          mostra('aiuto');
+          return;
+        }
+        /* nessun diritto: la vetrina, e per chi ha GIA' pagato il profilo (dice a che
+           punto e' il pagamento) e l'aiuto (fetta F4, «Hai già pagato?») */
+        fuori('Il tuo account non ha ancora lo Studypack completo. Se hai già pagato, ' +
+              'nel tuo profilo vedi a che punto è.', false);
+        mostra('profilo');
+        mostra('aiuto');
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        /* SENZA RETE (07/10, l'app salva lo Studypack com'è online): la pagina salvata è
+           arrivata. Dal 07/10 (G2) la sua chiave puo' stare sul dispositivo: la si prova, e
+           solo se non c'e' (o non vale) si dice cosa manca, invece di un «riprova» che
+           senza campo non porta da nessuna parte. Un'attesa scaduta o un errore che non e'
+           di rete restano un «non lo so». */
+        var giu = senzaRete() || !!(e && e.name === 'TypeError');
+        dalDispositivo(function (es) {
+          if (giu) senzaReteDi(es); else riprova(NON_SO);
+        });
+      });
+  }
+
+  /* La chiave di QUESTA build gia' in sessione: si apre senza chiedere niente.
+     Se non apre (build sostituita, voce guasta) la si butta e si va avanti — mai
+     una pagina muta. */
+  var cache = null, entrato = !!tok;
+  try { cache = JSON.parse(sessionStorage.getItem(VOCE_CHIAVE) || 'null'); } catch (e) {}
+  /* la chiave in sessione vale solo finche' c'e' un account entrato: chi esce
+     da un'altra scheda non deve lasciare /studio aperta in questa (finding Z9).
+     Lo stesso per la chiave sul dispositivo (G2): senza nessuno entrato se ne va. */
+  if (cache && !entrato) dimentica();
+  if (!entrato) ChiaveDispositivo.dimentica();
+  /* Senza la chiave in sessione: se il sistema sa gia' che la rete non c'e', la chiave
+     del dispositivo subito (G2); altrimenti si chiede all'account. */
+  function avanti() {
+    if (entrato && senzaRete()) { dalDispositivo(senzaReteDi); return; }
+    chiediAllAccount();
+  }
+  if (cache && entrato && cache.salt === SALT && cache.k) {
+    var k = null;
+    try { k = b2a(cache.k); } catch (e) {}
+    if (k) {
+      decifra(k).catch(function () { dimentica(); avanti(); });
+    } else {
+      dimentica(); avanti();
+    }
+  } else {
+    avanti();
+  }
+})();
+</script>
+</body>
+</html>
